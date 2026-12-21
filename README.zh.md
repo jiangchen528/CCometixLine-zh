@@ -1,5 +1,11 @@
 # CCometixLine
 
+> [!NOTE]
+> 这是**汉化 fork**：在官方 v2.0.1 基础上将界面与输出全部译为简体中文。
+> 安装请看 [README-zh-fork.md](README-zh-fork.md)（含另一台电脑的安装说明与更新注意事项）。
+> 官方原版与 npm 安装见 [Haleclipse/CCometixLine](https://github.com/Haleclipse/CCometixLine)。
+
+
 [English](README.md) | [中文](README.zh.md)
 
 用 Rust 编写的 Claude Code 状态栏：渲染快、可自由组合，自带全屏配置器。

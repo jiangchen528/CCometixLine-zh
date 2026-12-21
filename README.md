@@ -1,5 +1,10 @@
 # CCometixLine
 
+> [!NOTE]
+> This is a **Chinese-localized fork**: all user-facing text translated to Simplified Chinese, based on upstream v2.0.1.
+> For install instructions see [README-zh-fork.md](README-zh-fork.md). Upstream: [Haleclipse/CCometixLine](https://github.com/Haleclipse/CCometixLine).
+
+
 [English](README.md) | [中文](README.zh.md)
 
 A fast, composable status line for Claude Code, written in Rust, with a full-screen configurator.
