@@ -73,10 +73,7 @@ fn checks(cx: &Cx) -> Vec<Check> {
     let mut out = Vec::new();
     out.push(match cx.env.cc_version() {
         Some(v) if v >= MIN_SUPPORTED => check(Mark::Ok, format!("Claude Code {v}")),
-        Some(v) => check(
-            Mark::Warn,
-            format!("Claude Code {v} 低于 {MIN_SUPPORTED}"),
-        ),
+        Some(v) => check(Mark::Warn, format!("Claude Code {v} 低于 {MIN_SUPPORTED}")),
         None => check(Mark::Info, "尚未检测到 Claude Code 版本"),
     });
     match Settings::load(&cx.env.settings) {
@@ -88,8 +85,9 @@ fn checks(cx: &Cx) -> Vec<Check> {
                     out.push(check(Mark::Info, "refreshInterval 未设置").fix("i", "设为 2s"));
                 }
             }
-            Some(_) => out
-                .push(check(Mark::Warn, "statusLine 运行的是其他命令").fix("s", "改用 ccline")),
+            Some(_) => {
+                out.push(check(Mark::Warn, "statusLine 运行的是其他命令").fix("s", "改用 ccline"))
+            }
             None => out.push(check(Mark::Warn, "statusLine 未设置").fix("s", "接入")),
         },
     }
@@ -103,11 +101,7 @@ fn checks(cx: &Cx) -> Vec<Check> {
         None => {
             let unknown = super::models::unrecognized(cx.env, &cx.doc.registry()).len();
             if unknown > 0 {
-                check(
-                    Mark::Info,
-                    format!("{unknown} 个无法识别的模型 id"),
-                )
-                .fix("m", "检查")
+                check(Mark::Info, format!("{unknown} 个无法识别的模型 id")).fix("m", "检查")
             } else {
                 check(
                     Mark::Ok,

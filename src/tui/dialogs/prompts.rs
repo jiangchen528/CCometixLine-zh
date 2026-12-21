@@ -23,9 +23,7 @@ impl Dialog for Quit {
         let n = cx.doc.edits();
         let mut text = Vec::new();
         if n > 0 {
-            text.push(Line::raw(format!(
-                " 距上次保存已有 {n} 处更改。"
-            )));
+            text.push(Line::raw(format!(" 距上次保存已有 {n} 处更改。")));
         }
         if self.settings {
             text.push(Line::raw(" 对 settings.json 有一处更改尚未应用。"));
@@ -37,10 +35,7 @@ impl Dialog for Quit {
             ("esc", "留下"),
         ]));
         let rect = ui::popup(f, area, 64, text.len() as u16 + 4);
-        f.render_widget(
-            Paragraph::new(text).block(ui::panel("未保存的更改")),
-            rect,
-        );
+        f.render_widget(Paragraph::new(text).block(ui::panel("未保存的更改")), rect);
     }
 
     fn handle(&mut self, key: KeyEvent, _: &mut Doc) -> Reply {
@@ -72,19 +67,14 @@ impl Dialog for Conflict {
                 .map(|p| Line::styled(format!("   {}", p.display()), ui::accent())),
         );
         text.push(Line::raw(""));
-        text.push(Line::raw(
-            " 覆盖将丢失那些更改；重新加载将丢失你的更改。",
-        ));
+        text.push(Line::raw(" 覆盖将丢失那些更改；重新加载将丢失你的更改。"));
         text.push(Line::raw(""));
         text.push(ui::hints(&[
             ("O", "覆盖"),
             ("R", "重新加载"),
             ("esc", "取消"),
         ]));
-        f.render_widget(
-            Paragraph::new(text).block(ui::panel("磁盘上已修改")),
-            rect,
-        );
+        f.render_widget(Paragraph::new(text).block(ui::panel("磁盘上已修改")), rect);
     }
 
     fn handle(&mut self, key: KeyEvent, _: &mut Doc) -> Reply {

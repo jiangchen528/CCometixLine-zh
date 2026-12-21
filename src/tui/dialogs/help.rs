@@ -51,9 +51,8 @@ impl Dialog for Help {
         text.push(Line::styled(format!(" {}", self.page), ui::strong()));
         text.extend(rows(&self.keys));
         f.render_widget(
-            Paragraph::new(text).block(
-                ui::panel("按键").title_bottom(Line::styled(" 按任意键关闭 ", ui::muted())),
-            ),
+            Paragraph::new(text)
+                .block(ui::panel("按键").title_bottom(Line::styled(" 按任意键关闭 ", ui::muted()))),
             rect,
         );
     }

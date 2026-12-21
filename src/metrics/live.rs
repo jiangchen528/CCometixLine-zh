@@ -77,7 +77,11 @@ pub(super) fn metrics() -> Vec<Metric> {
                 "运行中的代理",
                 "正在工作的子代理与队友及其类型",
                 IconKey::Agent,
-                ["{count} 个运行中[ · {types}]", "{count} 个运行中", "{count}"],
+                [
+                    "{count} 个运行中[ · {types}]",
+                    "{count} 个运行中",
+                    "{count}",
+                ],
                 &["count", "types"],
             ),
             compute: agents,

@@ -135,10 +135,7 @@ impl Setup {
 
     fn presets(&self, cx: &Cx) -> Vec<Line<'static>> {
         let registry = cx.doc.registry();
-        let mut lines = vec![
-            Line::raw(" 选一个起点，之后一切都能改。"),
-            Line::raw(""),
-        ];
+        let mut lines = vec![Line::raw(" 选一个起点，之后一切都能改。"), Line::raw("")];
         for (i, p) in PRESETS.iter().enumerate() {
             let on = i == self.preset;
             lines.push(Line::from(ui::clip(
@@ -226,11 +223,7 @@ impl Setup {
             ]),
             2 => ui::hints(&[("↑↓", "选择"), ("enter", "使用"), ("esc", "跳过设置")]),
             _ => match self.connection() {
-                Ok(Some(_)) => ui::hints(&[
-                    ("Y", "应用并完成"),
-                    ("S", "跳过"),
-                    ("esc", "关闭"),
-                ]),
+                Ok(Some(_)) => ui::hints(&[("Y", "应用并完成"), ("S", "跳过"), ("esc", "关闭")]),
                 _ => ui::hints(&[("enter", "完成"), ("esc", "关闭")]),
             },
         }
@@ -301,9 +294,7 @@ impl Dialog for Setup {
                 if let Ok(Some((base, draft))) = self.connection()
                     && let Err(e) = draft.save(&base)
                 {
-                    return Reply::Then(Action::Error(format!(
-                        "无法写入 settings.json：{e}"
-                    )));
+                    return Reply::Then(Action::Error(format!("无法写入 settings.json：{e}")));
                 }
                 return self.finish();
             }

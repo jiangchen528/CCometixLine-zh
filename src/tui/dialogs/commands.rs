@@ -86,11 +86,7 @@ fn all(presets: &Library) -> Vec<Command> {
             *c = presets::apply(c, &preset, Parts::All);
         }));
     }
-    out.push(app(
-        "预设",
-        "将当前设置另存为新预设",
-        Action::SavePreset,
-    ));
+    out.push(app("预设", "将当前设置另存为新预设", Action::SavePreset));
     for name in palette::available() {
         let label = name.clone();
         out.push(edit("调色板", label, move |c| c.palette = name.clone()));
@@ -134,11 +130,7 @@ fn all(presets: &Library) -> Vec<Command> {
         }));
     }
     for (i, s) in SCENARIOS.iter().enumerate() {
-        out.push(app(
-            "预览",
-            format!("场景 {}", s.name),
-            Action::Scenario(i),
-        ));
+        out.push(app("预览", format!("场景 {}", s.name), Action::Scenario(i)));
     }
     out.push(app("预览", "重放你的上一次会话", Action::Replay));
     out

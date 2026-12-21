@@ -163,10 +163,7 @@ impl Models {
         let block = focused_panel("无法识别的 id", focused)
             .title_top(Line::styled(" 来自最近的会话 ", ui::muted()).right_aligned());
         let lines: Vec<Line> = if list.is_empty() {
-            vec![Line::styled(
-                " · 最近见过的模型 id 都能识别。",
-                ui::muted(),
-            )]
+            vec![Line::styled(" · 最近见过的模型 id 都能识别。", ui::muted())]
         } else {
             let rows = area.height.saturating_sub(2) as usize;
             let start = self.unrec.saturating_sub(rows.saturating_sub(1));
@@ -267,24 +264,14 @@ impl Models {
                 Row::new(vec![
                     Cell::from("·"),
                     Cell::from("内置"),
-                    Cell::from(
-                        "任何提供商拼写的 Claude id（Bedrock、Vertex、OpenRouter…）",
-                    ),
+                    Cell::from("任何提供商拼写的 Claude id（Bedrock、Vertex、OpenRouter…）"),
                 ])
                 .style(ui::muted()),
             );
         }
 
-        let header = Row::new([
-            "#",
-            "匹配",
-            "模式",
-            "显示名称",
-            "上下文",
-            "命中",
-            "",
-        ])
-        .style(ui::muted());
+        let header =
+            Row::new(["#", "匹配", "模式", "显示名称", "上下文", "命中", ""]).style(ui::muted());
         let widths = [
             Constraint::Length(3),
             Constraint::Length(9),
@@ -374,9 +361,7 @@ impl Models {
                     Span::styled("id ", ui::muted()),
                     Span::styled(ui::SELECTED, ui::accent()),
                 ],
-                self.tester
-                    .line(width, focused, "输入或粘贴模型 id")
-                    .spans,
+                self.tester.line(width, focused, "输入或粘贴模型 id").spans,
             ]
             .concat(),
         )];
@@ -392,10 +377,7 @@ impl Models {
             lines.push(result);
             if let Some(fix) = fix {
                 lines.push(Line::styled(
-                    format!(
-                        "! Claude Code 为它假设 {}。请设置",
-                        grouped(cc_assumes(id))
-                    ),
+                    format!("! Claude Code 为它假设 {}。请设置", grouped(cc_assumes(id))),
                     Style::default().fg(ui::WARN),
                 ));
                 lines.push(Line::from(vec![
@@ -484,9 +466,7 @@ impl Page for Models {
                     let id = self.tester.text();
                     match test_id(id.trim(), &registry, &doc.models.rules).1 {
                         Some(fix) if !id.trim().is_empty() => Outcome::Copy(fix),
-                        _ => Outcome::Toast(
-                            "没有可复制的内容：Claude Code 已使用此窗口".into(),
-                        ),
+                        _ => Outcome::Toast("没有可复制的内容：Claude Code 已使用此窗口".into()),
                     }
                 }
                 _ if self.tester.handle(key) => Outcome::Consumed,

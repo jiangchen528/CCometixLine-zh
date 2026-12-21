@@ -330,9 +330,7 @@ impl StylePage {
             let t = TOKENS[r];
             let (color, source) = resolve(t);
             let sel = on(0, r);
-            let value = color
-                .map(|c| c.notation())
-                .unwrap_or_else(|| "默认".into());
+            let value = color.map(|c| c.notation()).unwrap_or_else(|| "默认".into());
             vec![
                 Span::styled(if sel { ui::SELECTED } else { "  " }, ui::accent()),
                 Span::styled(
@@ -378,10 +376,7 @@ impl StylePage {
         };
 
         let mut lines = vec![Line::from(vec![
-            Span::styled(
-                format!("  {:<w$}", "语义", w = SEMANTIC_CELL),
-                ui::muted(),
-            ),
+            Span::styled(format!("  {:<w$}", "语义", w = SEMANTIC_CELL), ui::muted()),
             Span::styled(
                 format!(
                     "    {:<10}{}",
@@ -426,9 +421,7 @@ impl StylePage {
         let overridden = overrides.len();
         let block = self
             .block("标记", Pane::Tokens, cx)
-            .title_top(
-                Line::styled(format!(" {overridden} 项覆盖 "), ui::muted()).right_aligned(),
-            )
+            .title_top(Line::styled(format!(" {overridden} 项覆盖 "), ui::muted()).right_aligned())
             .title_bottom(detail);
         f.render_widget(Paragraph::new(lines).block(block), area);
     }

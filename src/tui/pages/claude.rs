@@ -620,10 +620,7 @@ mod tests {
         );
         app.open_page(PageId::Claude);
         let s = screen(&mut app, 112, 33);
-        assert!(
-            s.contains("非  ccline") && s.contains("配 套  mod"),
-            "{s}"
-        );
+        assert!(s.contains("非  ccline") && s.contains("配 套  mod"), "{s}");
 
         // Point the command at ccline, set a refresh interval.
         app.handle_key(key(KeyCode::Enter));

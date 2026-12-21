@@ -313,9 +313,7 @@ impl Page for Presets {
             KeyCode::Char('w' | 'W' | 'e' | 'E' | 'x' | 'X') | KeyCode::Delete if n > 0 => {
                 let entry = shown[self.selected];
                 if !entry.is_mine() {
-                    return Outcome::Toast(
-                        "内置预设保持不变；N 可将你的设置保存为新预设".into(),
-                    );
+                    return Outcome::Toast("内置预设保持不变；N 可将你的设置保存为新预设".into());
                 }
                 let name = entry.name.clone();
                 return Outcome::Open(match key.code {
@@ -380,14 +378,20 @@ mod tests {
         ] {
             assert!(s.contains(name), "{name}: {s}");
         }
-        assert!(s.contains("✓ 使 用 中"), "the default config is cometix: {s}");
+        assert!(
+            s.contains("✓ 使 用 中"),
+            "the default config is cometix: {s}"
+        );
         assert!(s.contains("经 典 外 观"));
 
         // Right then down: from cometix to the card under minimal. The
         // preview bar shows the card under the cursor, nothing applied yet.
         app.handle_key(key(KeyCode::Right));
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("Model, context, cache and cost") || s.contains("minimal"), "{s}");
+        assert!(
+            s.contains("Model, context, cache and cost") || s.contains("minimal"),
+            "{s}"
+        );
         assert!(s.contains("预 览  · minimal · 回 车 应 用"), "{s}");
         assert!(!app.doc.dirty());
         app.handle_key(key(KeyCode::Down));
@@ -437,7 +441,10 @@ mod tests {
         app.open_page(PageId::Presets);
         app.handle_key(key(KeyCode::Tab));
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("你 还 没 有 自 己 的 预 设 。 N 可 将 当 前 设 置 保 存 为 预 设"), "{s}");
+        assert!(
+            s.contains("你 还 没 有 自 己 的 预 设 。 N 可 将 当 前 设 置 保 存 为 预 设"),
+            "{s}"
+        );
 
         // Built-ins don't change.
         app.handle_key(key(KeyCode::BackTab));
@@ -508,7 +515,10 @@ mod tests {
         app.handle_key(key(KeyCode::Char('y')));
         assert!(!dir.join("presets/office.toml").exists());
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("已 删 除  office") && !s.contains("Office"), "{s}");
+        assert!(
+            s.contains("已 删 除  office") && !s.contains("Office"),
+            "{s}"
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

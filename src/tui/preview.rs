@@ -357,9 +357,7 @@ impl Preview {
     /// `showing` names what the bar shows when it isn't the edited config.
     /// The sample in view, or "your session" for the replay.
     pub fn scenario_name(&self) -> &'static str {
-        SCENARIOS
-            .get(self.scenario)
-            .map_or("你的会话", |s| s.name)
+        SCENARIOS.get(self.scenario).map_or("你的会话", |s| s.name)
     }
 
     pub fn title(

@@ -387,10 +387,7 @@ impl IconDialog {
             .iter()
             .map(|c| format!("{c}-"))
             .collect();
-        let placeholder = format!(
-            "名称、{} …、码点，或粘贴一个图标",
-            prefixes.join(" ")
-        );
+        let placeholder = format!("名称、{} …、码点，或粘贴一个图标", prefixes.join(" "));
         let mut search = vec![Span::styled(" / ", ui::accent())];
         search.extend(
             b.query

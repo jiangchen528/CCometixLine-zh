@@ -78,9 +78,9 @@ impl Dialog for ModSteps {
                     companion::uninstall()
                 };
                 Reply::Then(match result {
-                    Ok(()) if self.install => Action::Toast(
-                        "已安装配套 mod；重启 Claude Code 以加载".into(),
-                    ),
+                    Ok(()) if self.install => {
+                        Action::Toast("已安装配套 mod；重启 Claude Code 以加载".into())
+                    }
                     Ok(()) => Action::Toast("已移除配套 mod".into()),
                     Err(e) => Action::Error(e),
                 })

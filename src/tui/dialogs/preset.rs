@@ -207,10 +207,7 @@ impl Dialog for PresetPrompt {
         } else {
             vec![
                 Line::raw(format!(" 用当前设置替换 {name}？")),
-                Line::styled(
-                    " 将采用预览当前显示的布局和外观。",
-                    ui::muted(),
-                ),
+                Line::styled(" 将采用预览当前显示的布局和外观。", ui::muted()),
             ]
         };
         text.push(Line::raw(""));
@@ -232,9 +229,7 @@ impl Dialog for PresetPrompt {
             KeyCode::Char('y' | 'Y') => {
                 let name = self.name.clone();
                 let done = if self.delete {
-                    doc.presets
-                        .delete(&name)
-                        .map(|()| format!("已删除 {name}"))
+                    doc.presets.delete(&name).map(|()| format!("已删除 {name}"))
                 } else {
                     doc.presets
                         .replace(&name, &doc.config)

@@ -463,12 +463,7 @@ impl App {
 /// last hints after the globals, but never `? help`, which lists them all.
 fn footer_hints(own: Vec<(&str, &str)>, in_page: bool, width: usize) -> Line<'static> {
     let mut own = own;
-    let mut global = vec![
-        ("^S", "保存"),
-        ("^P", "命令"),
-        ("?", "帮助"),
-        ("q", "退出"),
-    ];
+    let mut global = vec![("^S", "保存"), ("^P", "命令"), ("?", "帮助"), ("q", "退出")];
     if in_page {
         global.insert(0, ("↑", "标签页"));
     }
@@ -655,7 +650,10 @@ pub(crate) mod tests {
         assert!(wide.starts_with(" CCometixLine") && !wide.contains("help"));
         // The smallest frame: they keep clear of the name.
         let narrow = row(MIN_SIZE.0 - 2);
-        assert!(span(&narrow).0 >= width_of(" CCometixLine") + 2, "{narrow:?}");
+        assert!(
+            span(&narrow).0 >= width_of(" CCometixLine") + 2,
+            "{narrow:?}"
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

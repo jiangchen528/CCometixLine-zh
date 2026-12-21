@@ -183,10 +183,7 @@ impl LayoutPage {
                     text.push(Line::from(spans));
                 }
             }
-            None => text.push(Line::styled(
-                "此场景下没有可显示的内容",
-                ui::muted(),
-            )),
+            None => text.push(Line::styled("此场景下没有可显示的内容", ui::muted())),
         }
         let mut notes = Vec::new();
         if let Some(v) = meta.min_cc {
@@ -226,9 +223,7 @@ impl LayoutPage {
         match library::avail(&m.meta, self.target, env.cc_version()) {
             Avail::Needs(v) => return Outcome::Toast(format!("{id} 需要 Claude Code {v}")),
             Avail::TaskOnly => {
-                return Outcome::Toast(format!(
-                    "{id} 描述后台任务；t 编辑子代理行"
-                ));
+                return Outcome::Toast(format!("{id} 描述后台任务；t 编辑子代理行"));
             }
             Avail::Yes => {}
         }

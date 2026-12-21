@@ -233,10 +233,7 @@ fn narrow_rows(view: &View) -> Vec<Line<'static>> {
         rows.extend(gray);
         return rows;
     }
-    let mut rows = vec![Line::styled(
-        format!("{cols} 列宽度过窄："),
-        ui::muted(),
-    )];
+    let mut rows = vec![Line::styled(format!("{cols} 列宽度过窄："), ui::muted())];
     for (i, (n, label, change)) in merged.into_iter().enumerate() {
         let line = match view.target {
             Target::Status => format!("L{} ", n + 1),
