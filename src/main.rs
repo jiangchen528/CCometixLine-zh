@@ -39,7 +39,7 @@ fn main() {
 
     if cli.config || io::stdin().is_terminal() {
         if !io::stdout().is_terminal() {
-            eprintln!("ccline: the configuration TUI needs a terminal.");
+            eprintln!("ccline: 配置界面需要在终端中运行。");
             std::process::exit(1);
         }
         if let Err(e) = ccometixline::tui::run() {
@@ -67,7 +67,7 @@ fn run(subagent: bool) {
     let input = match Input::parse(&text) {
         Ok(input) => input,
         Err(e) => {
-            println!("\x1b[0mccline: could not read the status line input ({e})\x1b[0m");
+            println!("\x1b[0mccline: 无法读取状态栏输入（{e}）\x1b[0m");
             return;
         }
     };
@@ -92,7 +92,7 @@ fn run(subagent: bool) {
     if let LoadNote::Invalid(_) = note {
         let warn = statusline::theme(&config).palette.color(Token::Warn);
         let mark = Span::styled(
-            " ! ccline config",
+            " ! ccline 配置",
             Style {
                 fg: warn,
                 ..Style::default()
@@ -147,20 +147,20 @@ fn companion(action: ModAction) {
     match action {
         ModAction::Status => {
             match &status {
-                Status::NotInstalled => println!("The companion mod is not installed."),
+                Status::NotInstalled => println!("尚未安装配套 mod。"),
                 Status::Outdated(i) => println!(
-                    "The companion mod {} is installed; this ccline has {}. Run `ccline mod install` to update it.",
-                    i.version.as_deref().unwrap_or("(unknown version)"),
+                    "已安装配套 mod {}；当前 ccline 自带 {}。运行 `ccline mod install` 进行更新。",
+                    i.version.as_deref().unwrap_or("（版本未知）"),
                     companion::version()
                 ),
                 Status::Current(i) => println!(
-                    "The companion mod {} is installed ({} scope).",
+                    "已安装配套 mod {}（{} 范围）。",
                     companion::version(),
                     i.scope
                 ),
             }
             println!(
-                "It needs Claude Code 2.1.287 or newer, and writes to {}.",
+                "它需要 Claude Code 2.1.287 或更新版本，并写入 {}。",
                 ccometixline::state::bridge::dir().display()
             );
         }
@@ -181,9 +181,9 @@ fn companion(action: ModAction) {
             };
             match result {
                 Ok(()) if install => println!(
-                    "Installed. Restart Claude Code; set statusLine.refreshInterval (ccline's TUI can) so live data shows between turns."
+                    "已安装。请重启 Claude Code；设置 statusLine.refreshInterval（可用 ccline 的 TUI 设置），以便回合之间显示实时数据。"
                 ),
-                Ok(()) => println!("Removed."),
+                Ok(()) => println!("已移除。"),
                 Err(e) => {
                     eprintln!("ccline: {e}");
                     std::process::exit(1);
@@ -197,13 +197,13 @@ fn update() {
     use state::update::{CURRENT, RELEASES, is_newer};
     match state::update::check(Utc::now().timestamp()) {
         Some(latest) if is_newer(&latest, CURRENT) => {
-            println!("ccline {latest} is available (running {CURRENT}).");
-            println!("Upgrade:       npm update -g @cometix/ccline");
-            println!("Release notes: {RELEASES}/tag/v{latest}");
+            println!("ccline {latest} 可用（当前运行 {CURRENT}）。");
+            println!("升级：       npm update -g @cometix/ccline");
+            println!("发布说明： {RELEASES}/tag/v{latest}");
         }
-        Some(latest) => println!("ccline {CURRENT} is up to date (latest published: {latest})."),
+        Some(latest) => println!("ccline {CURRENT} 已是最新（最新发布：{latest}）。"),
         None => {
-            eprintln!("ccline: could not reach the npm registry or GitHub; try again later.");
+            eprintln!("ccline: 无法连接 npm 注册表或 GitHub；请稍后重试。");
             std::process::exit(1);
         }
     }
@@ -211,7 +211,7 @@ fn update() {
 
 fn preview(args: PreviewArgs) {
     if args.list {
-        println!("Scenarios:");
+        println!("场景：");
         for s in scenarios::SCENARIOS {
             println!("  {:<12} {}", s.name, s.summary);
         }
@@ -297,9 +297,9 @@ fn preview(args: PreviewArgs) {
                 render(&input, GitSource::Live, StateView::default(), compact)
             )
         }
-        Ok(Err(e)) => eprintln!("ccline: {} is not status line JSON: {e}", args.scenario),
+        Ok(Err(e)) => eprintln!("ccline: {} 不是状态栏 JSON：{e}", args.scenario),
         Err(_) => eprintln!(
-            "ccline: no scenario or file named {:?}; see `ccline preview --list`",
+            "ccline: 没有名为 {:?} 的场景或文件；参见 `ccline preview --list`",
             args.scenario
         ),
     }

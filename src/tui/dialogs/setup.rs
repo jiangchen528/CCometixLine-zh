@@ -18,7 +18,7 @@ use ratatui::widgets::Paragraph;
 use std::path::PathBuf;
 
 const WIDTH: u16 = 76;
-const STEPS: [&str; 4] = ["Detect", "Fonts", "Preset", "Connect"];
+const STEPS: [&str; 4] = ["检测", "字体", "预设", "连接"];
 
 pub struct Setup {
     step: usize,
@@ -74,28 +74,31 @@ impl Setup {
             ])
         };
         let cc = match cx.env.cc_version() {
-            Some(v) => format!("{v}, from your last session"),
-            None => "not seen yet; fine for a first run".into(),
+            Some(v) => format!("{v}，来自你上次的会话"),
+            None => "尚未检测到；首次运行没关系".into(),
         };
         let status = match Settings::load(&self.settings).map(|s| s.status_line()) {
-            Ok(Some(l)) if cc_settings::is_ccline(&l.command) => "runs ccline".to_string(),
-            Ok(Some(l)) => format!("runs {}", crate::render::width::truncate(&l.command, 40)),
-            Ok(None) => "not set".into(),
+            Ok(Some(l)) if cc_settings::is_ccline(&l.command) => "正在运行 ccline".to_string(),
+            Ok(Some(l)) => format!(
+                "正在运行 {}",
+                crate::render::width::truncate(&l.command, 40)
+            ),
+            Ok(None) => "未设置".into(),
             Err(e) => e,
         };
         let config = match &cx.doc.note {
-            LoadNote::Missing => "none yet".to_string(),
-            LoadNote::Invalid(e) => format!("unreadable ({e}); replaced when saved"),
-            LoadNote::Fine => "your config.toml".into(),
+            LoadNote::Missing => "还没有".to_string(),
+            LoadNote::Invalid(e) => format!("无法读取（{e}）；保存时会被替换"),
+            LoadNote::Fine => "你的 config.toml".into(),
         };
         let depth = format!("{:?}", crate::env::color_depth()).to_lowercase();
         vec![
-            Line::raw(" ccline found:"),
+            Line::raw(" ccline 检测到："),
             Line::raw(""),
             row("Claude Code", cc),
             row("statusLine", status),
             row("config", config),
-            row("colors", depth),
+            row("色深", depth),
         ]
     }
 
@@ -114,7 +117,7 @@ impl Setup {
             .join("  ")
         };
         vec![
-            Line::raw(" Do these show as icons, not boxes or question marks?"),
+            Line::raw(" 这些显示为图标而不是方框或问号吗？"),
             Line::raw(""),
             Line::from(vec![
                 Span::styled("   Nerd      ", ui::muted()),
@@ -133,7 +136,7 @@ impl Setup {
     fn presets(&self, cx: &Cx) -> Vec<Line<'static>> {
         let registry = cx.doc.registry();
         let mut lines = vec![
-            Line::raw(" Pick a starting point; everything can be changed later."),
+            Line::raw(" 选一个起点，之后一切都能改。"),
             Line::raw(""),
         ];
         for (i, p) in PRESETS.iter().enumerate() {
@@ -174,18 +177,18 @@ impl Setup {
         match self.connection() {
             Err(e) => {
                 lines.push(Line::styled(
-                    format!(" Can't change settings.json: {e}"),
+                    format!(" 无法修改 settings.json：{e}"),
                     Style::default().fg(ui::BAD),
                 ));
             }
             Ok(None) => {
                 lines.push(Line::styled(
-                    " Claude Code already runs ccline.",
+                    " Claude Code 已经在运行 ccline。",
                     Style::default().fg(ui::OK),
                 ));
             }
             Ok(Some((base, draft))) => {
-                lines.push(Line::raw(" Point Claude Code's status line at ccline:"));
+                lines.push(Line::raw(" 将 Claude Code 的状态栏指向 ccline："));
                 lines.push(Line::raw(""));
                 for (mark, line) in draft.diff(&base).into_iter().take(10) {
                     let (sign, style) = match mark {
@@ -201,9 +204,9 @@ impl Setup {
                 lines.push(Line::raw(""));
                 lines.push(Line::styled(
                     if base.exists() {
-                        " The old file is kept as settings.json.ccline-bak."
+                        " 旧文件保留为 settings.json.ccline-bak。"
                     } else {
-                        " There is no settings.json yet; this creates it."
+                        " 尚无 settings.json；这一步会创建它。"
                     },
                     ui::muted(),
                 ));
@@ -214,21 +217,21 @@ impl Setup {
 
     fn hints(&self) -> Line<'static> {
         match self.step {
-            0 => ui::hints(&[("enter", "next"), ("esc", "skip setup")]),
+            0 => ui::hints(&[("enter", "下一步"), ("esc", "跳过设置")]),
             1 => ui::hints(&[
                 ("N", "Nerd Font"),
-                ("U", "Unicode only"),
-                ("A", "ASCII only"),
-                ("esc", "skip setup"),
+                ("U", "仅 Unicode"),
+                ("A", "仅 ASCII"),
+                ("esc", "跳过设置"),
             ]),
-            2 => ui::hints(&[("↑↓", "choose"), ("enter", "use it"), ("esc", "skip setup")]),
+            2 => ui::hints(&[("↑↓", "选择"), ("enter", "使用"), ("esc", "跳过设置")]),
             _ => match self.connection() {
                 Ok(Some(_)) => ui::hints(&[
-                    ("Y", "apply and finish"),
-                    ("S", "skip this"),
-                    ("esc", "close"),
+                    ("Y", "应用并完成"),
+                    ("S", "跳过"),
+                    ("esc", "关闭"),
                 ]),
-                _ => ui::hints(&[("enter", "finish"), ("esc", "close")]),
+                _ => ui::hints(&[("enter", "完成"), ("esc", "关闭")]),
             },
         }
     }
@@ -257,10 +260,10 @@ impl Dialog for Setup {
         text.push(Line::raw(""));
         text.push(self.hints());
         let title = format!(
-            "Setup · step {} of {} · {}",
+            "初始设置 · 第 {} 步，共 {} 步 · {}",
             self.step + 1,
             STEPS.len(),
-            STEPS[self.step].to_lowercase()
+            STEPS[self.step]
         );
         f.render_widget(Paragraph::new(text).block(ui::panel(&title)), rect);
     }
@@ -299,7 +302,7 @@ impl Dialog for Setup {
                     && let Err(e) = draft.save(&base)
                 {
                     return Reply::Then(Action::Error(format!(
-                        "Couldn't write settings.json: {e}"
+                        "无法写入 settings.json：{e}"
                     )));
                 }
                 return self.finish();

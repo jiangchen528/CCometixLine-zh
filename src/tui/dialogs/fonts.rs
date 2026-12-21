@@ -44,7 +44,7 @@ impl Dialog for FontCheck {
             .map(|k| glyphs::icon(*k, GlyphTier::Unicode))
             .collect();
         let text = vec![
-            Line::raw(" Do these show as icons, not boxes or question marks?"),
+            Line::raw(" 这些显示为图标而不是方框或问号吗？"),
             Line::raw(""),
             row(
                 "Nerd",
@@ -52,16 +52,16 @@ impl Dialog for FontCheck {
             ),
             row("Unicode", format!("{}    ▰▱ ▁▃▆█", unicode.join("  "))),
             Line::raw(""),
-            Line::styled(" Pill and powerline skins need the Nerd row.", ui::muted()),
+            Line::styled(" Pill 和 powerline 皮肤需要 Nerd 行的图标。", ui::muted()),
             Line::raw(""),
             ui::hints(&[
                 ("N", "Nerd Font"),
-                ("U", "Unicode only"),
-                ("A", "ASCII only"),
-                ("esc", "cancel"),
+                ("U", "仅 Unicode"),
+                ("A", "仅 ASCII"),
+                ("esc", "取消"),
             ]),
         ];
-        f.render_widget(Paragraph::new(text).block(ui::panel("Font check")), rect);
+        f.render_widget(Paragraph::new(text).block(ui::panel("图标集检查")), rect);
     }
 
     fn handle(&mut self, key: KeyEvent, doc: &mut Doc) -> Reply {
@@ -74,7 +74,7 @@ impl Dialog for FontCheck {
         };
         doc.edit(|c, _| c.glyphs = tier);
         Reply::Then(Action::Toast(format!(
-            "Glyphs: {}",
+            "图标集：{}",
             format!("{tier:?}").to_lowercase()
         )))
     }

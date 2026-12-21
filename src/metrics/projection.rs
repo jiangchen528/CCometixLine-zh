@@ -65,8 +65,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "context.trend",
                     Category::Context,
-                    "Context trend",
-                    "Context size at the end of each turn, and this turn's growth",
+                    "上下文趋势",
+                    "每回合结束时的上下文大小，以及本回合的增长",
                     IconKey::Trend,
                     ["{delta}", "", "{delta}"],
                     &["delta", "turns"],
@@ -80,8 +80,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "context.to_compact",
                     Category::Context,
-                    "Until auto-compact",
-                    "Tokens left before Claude Code compacts, and about how many turns",
+                    "距自动压缩",
+                    "Claude Code 压缩前剩余的 token 数，以及大约还能用几个回合",
                     IconKey::Compact,
                     [
                         "[{left} to compact[ · ~{turns} turns][ · {next}]][{due}]",
@@ -99,8 +99,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "cost.rate",
                     Category::Cost,
-                    "Spend rate",
-                    "Session spend per hour over the last hour",
+                    "消费速率",
+                    "最近一小时的会话每小时消费",
                     IconKey::Rate,
                     ["{rate}/h", "{rate}/h", "{rate}/h"],
                     &["rate"],
@@ -114,8 +114,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "cost.today",
                     Category::Cost,
-                    "Spent today",
-                    "Spend across all sessions since local midnight",
+                    "今日消费",
+                    "本地零点以来所有会话的消费",
                     IconKey::Today,
                     ["{usd} today", "{usd}", "{usd}"],
                     &["usd"],
@@ -129,8 +129,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "cache.cold_cost",
                     Category::Cache,
-                    "Rewarm cost",
-                    "What rebuilding a cold prompt cache would cost at API prices",
+                    "重建缓存成本",
+                    "按 API 价格重建冷提示缓存所需的费用",
                     IconKey::Cache,
                     ["rewarm ~{usd}", "~{usd}", "~{usd}"],
                     &["usd", "tokens"],
@@ -216,11 +216,11 @@ fn to_compact(ctx: &Ctx, _: &Options) -> Option<Reading> {
         .ratio(ratio);
     let left = at.saturating_sub(tokens);
     if left == 0 {
-        return Some(r.set("due", "compact due").severity(Severity::Crit));
+        return Some(r.set("due", "即将压缩").severity(Severity::Crit));
     }
     let mut r = r.set("left", fmt::tokens(left));
     match turns_left(&ctx.state.samples, left) {
-        Some(1) => r = r.set("next", "next turn"),
+        Some(1) => r = r.set("next", "下一回合"),
         Some(n) => r = r.set("turns", n.to_string()),
         None => {}
     }
@@ -440,7 +440,7 @@ mod tests {
         assert_eq!(r.severity, None);
 
         let due = reading("context.to_compact", "near-full").unwrap();
-        assert_eq!(field(&due, "due"), "compact due");
+        assert_eq!(field(&due, "due"), "即将压缩");
         assert_eq!(due.severity, Some(Severity::Crit));
 
         // Kimi's real 128k window ends before Claude Code's 167k compact point.

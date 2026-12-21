@@ -24,22 +24,21 @@ impl Dialog for Quit {
         let mut text = Vec::new();
         if n > 0 {
             text.push(Line::raw(format!(
-                " {n} change{} since the last save.",
-                if n == 1 { "" } else { "s" }
+                " 距上次保存已有 {n} 处更改。"
             )));
         }
         if self.settings {
-            text.push(Line::raw(" A change to settings.json not applied yet."));
+            text.push(Line::raw(" 对 settings.json 有一处更改尚未应用。"));
         }
         text.push(Line::raw(""));
         text.push(ui::hints(&[
-            ("S", "save and quit"),
-            ("D", "discard"),
-            ("esc", "stay"),
+            ("S", "保存并退出"),
+            ("D", "放弃"),
+            ("esc", "留下"),
         ]));
         let rect = ui::popup(f, area, 64, text.len() as u16 + 4);
         f.render_widget(
-            Paragraph::new(text).block(ui::panel("Unsaved changes")),
+            Paragraph::new(text).block(ui::panel("未保存的更改")),
             rect,
         );
     }
@@ -66,7 +65,7 @@ pub struct Conflict {
 impl Dialog for Conflict {
     fn render(&mut self, f: &mut Frame, area: Rect, _: &Cx) {
         let rect = ui::popup(f, area, 72, 8 + self.paths.len() as u16);
-        let mut text = vec![Line::raw(" Changed outside ccline since it was opened:")];
+        let mut text = vec![Line::raw(" 自打开以来，以下文件在 ccline 之外被修改了：")];
         text.extend(
             self.paths
                 .iter()
@@ -74,16 +73,16 @@ impl Dialog for Conflict {
         );
         text.push(Line::raw(""));
         text.push(Line::raw(
-            " Overwriting loses those changes; reloading loses yours.",
+            " 覆盖将丢失那些更改；重新加载将丢失你的更改。",
         ));
         text.push(Line::raw(""));
         text.push(ui::hints(&[
-            ("O", "overwrite"),
-            ("R", "reload"),
-            ("esc", "cancel"),
+            ("O", "覆盖"),
+            ("R", "重新加载"),
+            ("esc", "取消"),
         ]));
         f.render_widget(
-            Paragraph::new(text).block(ui::panel("Changed on disk")),
+            Paragraph::new(text).block(ui::panel("磁盘上已修改")),
             rect,
         );
     }

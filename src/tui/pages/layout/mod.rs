@@ -43,9 +43,9 @@ const PANES: [Pane; 3] = [Pane::Library, Pane::Canvas, Pane::Inspector];
 impl Pane {
     fn title(self) -> &'static str {
         match self {
-            Pane::Library => "Library",
-            Pane::Canvas => "Canvas",
-            Pane::Inspector => "Inspector",
+            Pane::Library => "指标库",
+            Pane::Canvas => "画布",
+            Pane::Inspector => "检查器",
         }
     }
 }
@@ -119,8 +119,8 @@ impl LayoutPage {
         let width = inner.width as usize;
         let Some((_, cfg, meta)) = self.selected(lines) else {
             let text = Paragraph::new(vec![
-                Line::styled("Pick an item on the canvas", ui::muted()),
-                Line::styled("to see its settings here.", ui::muted()),
+                Line::styled("在画布上选择一个条目", ui::muted()),
+                Line::styled("即可在此查看其设置。", ui::muted()),
             ]);
             f.render_widget(text, inner);
             return;
@@ -169,7 +169,7 @@ impl LayoutPage {
             .item_levels(cx.doc, &registry, cx.env.tz, self.target, &cfg)
         {
             Some(levels) => {
-                text.push(Line::styled("Shows", ui::muted()));
+                text.push(Line::styled("显示", ui::muted()));
                 for (name, line) in ["full", "compact", "minimal"].iter().zip(levels) {
                     let mut spans = vec![Span::styled(
                         format!("  {name:<w$}", w = inspector::LABEL),
@@ -178,22 +178,22 @@ impl LayoutPage {
                     let room = width.saturating_sub(2 + inspector::LABEL);
                     match line {
                         Some(l) => spans.extend(ui::clip(l.spans, room)),
-                        None => spans.push(Span::styled("nothing", ui::muted())),
+                        None => spans.push(Span::styled("无", ui::muted())),
                     }
                     text.push(Line::from(spans));
                 }
             }
             None => text.push(Line::styled(
-                "Nothing to show in this scenario",
+                "此场景下没有可显示的内容",
                 ui::muted(),
             )),
         }
         let mut notes = Vec::new();
         if let Some(v) = meta.min_cc {
-            notes.push(format!("needs CC {v}"));
+            notes.push(format!("需要 CC {v}"));
         }
         if meta.stateful {
-            notes.push("keeps history".into());
+            notes.push("保留历史".into());
         }
         if !notes.is_empty() {
             text.push(Line::styled(notes.join(" · "), ui::muted()));
@@ -221,13 +221,13 @@ impl LayoutPage {
         let lines = edit::lines(&doc.config, self.target);
         if id != "cmd" && edit::has_metric(&lines, id) {
             self.apply(doc, |lines, at| Some(edit::remove_metric(lines, id, at)));
-            return Outcome::Toast(format!("Removed {id}"));
+            return Outcome::Toast(format!("已移除 {id}"));
         }
         match library::avail(&m.meta, self.target, env.cc_version()) {
-            Avail::Needs(v) => return Outcome::Toast(format!("{id} needs Claude Code {v}")),
+            Avail::Needs(v) => return Outcome::Toast(format!("{id} 需要 Claude Code {v}")),
             Avail::TaskOnly => {
                 return Outcome::Toast(format!(
-                    "{id} describes a background task; t edits the subagent line"
+                    "{id} 描述后台任务；t 编辑子代理行"
                 ));
             }
             Avail::Yes => {}
@@ -240,11 +240,11 @@ impl LayoutPage {
             self.pane = Pane::Inspector;
             self.field = 0;
             self.editing = Some(TextInput::default());
-            return Outcome::Toast("Type the command to run, then enter".into());
+            return Outcome::Toast("输入要运行的命令，然后按回车".into());
         }
         Outcome::Toast(match self.target {
-            Target::Status => format!("Added {id} to line {}", self.cursor.line + 1),
-            Target::Subagent => format!("Added {id} to the subagent line"),
+            Target::Status => format!("已将 {id} 添加到第 {} 行", self.cursor.line + 1),
+            Target::Subagent => format!("已将 {id} 添加到子代理行"),
         })
     }
 
@@ -290,7 +290,7 @@ impl LayoutPage {
                     l.remove(n);
                     Some(at)
                 });
-                return Outcome::Toast(format!("Removed line {}", n + 1));
+                return Outcome::Toast(format!("已移除第 {} 行", n + 1));
             }
             KeyCode::Char('n') if grow => {
                 let n = self.cursor.line;
@@ -370,8 +370,8 @@ impl LayoutPage {
                         });
                     });
                     let title = match field {
-                        Field::IconColor => format!("{} icon", meta.id),
-                        Field::Text => format!("{} text", meta.id),
+                        Field::IconColor => format!("{} 图标", meta.id),
+                        Field::Text => format!("{} 文本", meta.id),
                         _ => meta.id.to_string(),
                     };
                     let current = inspector::color_of(field, &cfg);
@@ -449,7 +449,7 @@ impl Page for LayoutPage {
                 spans.push(Span::styled(format!(" {} ", p.title()), style));
                 spans.push(Span::raw(" "));
             }
-            spans.push(Span::styled(" tab next pane", ui::muted()));
+            spans.push(Span::styled(" tab 切换面板", ui::muted()));
             f.render_widget(Paragraph::new(Line::from(spans)), tabs);
             let none = Rect::default();
             match self.pane {
@@ -485,8 +485,8 @@ impl Page for LayoutPage {
         }
         if !canvas_area.is_empty() {
             let target_name = match self.target {
-                Target::Status => "status line",
-                Target::Subagent => "subagent line",
+                Target::Status => "状态栏",
+                Target::Subagent => "子代理行",
             };
             let title = vec![
                 Span::styled(" t ", ui::muted()),
@@ -545,36 +545,36 @@ impl Page for LayoutPage {
 
     fn keys(&self) -> Vec<(&'static str, &'static str)> {
         if self.editing.is_some() {
-            return vec![("enter", "set"), ("esc", "cancel")];
+            return vec![("enter", "确认"), ("esc", "取消")];
         }
         match self.pane {
             Pane::Library => vec![
-                ("tab", "pane"),
-                ("enter", "add/remove"),
-                ("←→", "fold"),
-                ("/", "search"),
-                ("t", "switch line"),
+                ("tab", "面板"),
+                ("enter", "添加/移除"),
+                ("←→", "折叠"),
+                ("/", "搜索"),
+                ("t", "切换行"),
             ],
             Pane::Canvas if self.target == Target::Subagent => vec![
-                ("tab", "pane"),
-                ("alt+arrows", "move"),
-                ("x", "remove"),
-                ("t", "status line"),
-                ("a", "add"),
+                ("tab", "面板"),
+                ("alt+arrows", "移动"),
+                ("x", "移除"),
+                ("t", "状态栏"),
+                ("a", "添加"),
             ],
             Pane::Canvas => vec![
-                ("tab", "pane"),
-                ("alt+arrows", "move"),
-                ("x", "remove"),
-                ("n", "new line"),
-                ("t", "subagent line"),
-                ("a", "add"),
+                ("tab", "面板"),
+                ("alt+arrows", "移动"),
+                ("x", "移除"),
+                ("n", "新建行"),
+                ("t", "子代理行"),
+                ("a", "添加"),
             ],
             Pane::Inspector => vec![
-                ("tab", "pane"),
-                ("←→", "change"),
-                ("enter", "edit"),
-                ("del", "default"),
+                ("tab", "面板"),
+                ("←→", "更改"),
+                ("enter", "编辑"),
+                ("del", "默认"),
             ],
         }
     }
@@ -625,8 +625,8 @@ mod tests {
         app.handle_key(key(KeyCode::Tab));
         let s = screen(&mut app, 112, 33);
         assert!(
-            s.contains("All Nerd Fonts")
-                && s.contains("10,616 of 10,616")
+            s.contains("全 部  Nerd Fonts")
+                && s.contains("10,616 / 10,616")
                 && s.contains("Nerd Fonts 3.5.1"),
             "{s}"
         );
@@ -647,12 +647,12 @@ mod tests {
         app.open_page(PageId::Layout);
         let s = screen(&mut app, 112, 33);
         for text in [
-            "Library",
-            "Canvas",
-            "Inspector",
-            "Line 1",
-            "Fits in",
-            "▶ Identity",
+            "指 标 库",
+            "画 布",
+            "检 查 器",
+            "第  1 行",
+            "放 得 下",
+            "▶ 身 份",
         ] {
             assert!(s.contains(text), "{text}: {s}");
         }
@@ -689,7 +689,7 @@ mod tests {
         // Inspector: widget text → bar on the selected effort.
         app.handle_key(key(KeyCode::Enter));
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("Output style name"), "{s}");
+        assert!(s.contains("输 出 风 格 名 称"), "{s}");
         app.handle_key(key(KeyCode::Right));
         assert!(matches!(
             &app.doc.config.lines[0].right[0],
@@ -717,7 +717,7 @@ mod tests {
 
         // Task metrics only go on the subagent line.
         app.handle_key(key(KeyCode::Char('t')));
-        assert!(screen(&mut app, 112, 33).contains("Preview · subagent"));
+        assert!(screen(&mut app, 112, 33).contains("预 览  · 子 代 理"));
         app.handle_key(key(KeyCode::Char('x')));
         assert!(app.doc.config.subagent.is_some());
         app.handle_key(ctrl('z'));
@@ -726,7 +726,7 @@ mod tests {
         // One pane at a time below 100 columns.
         let s = screen(&mut app, 90, 30);
         assert!(
-            s.contains("tab next pane") && !s.contains("╭ Library"),
+            s.contains("tab 切 换 面 板") && !s.contains("╭ 指 标 库  ─"),
             "{s}"
         );
         std::fs::remove_dir_all(&dir).unwrap();
@@ -739,7 +739,7 @@ mod tests {
         app.open_page(PageId::Layout);
         app.preview.width = Some(40);
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("↵ wraps here") && s.contains("→ 2 lines"), "{s}");
+        assert!(s.contains("↵ 在 此 换 行") && s.contains("→ 2 行"), "{s}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

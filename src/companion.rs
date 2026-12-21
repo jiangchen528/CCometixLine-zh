@@ -267,12 +267,12 @@ pub fn run(steps: &[Vec<String>]) -> Result<(), String> {
                     .rev()
                     .find(|l| !l.trim().is_empty())
                     .unwrap_or("");
-                return Err(format!("`{}` failed: {}", shown(argv), last.trim()));
+                return Err(format!("`{}` 失败：{}", shown(argv), last.trim()));
             }
-            Outcome::TimedOut => return Err(format!("`{}` took too long", shown(argv))),
+            Outcome::TimedOut => return Err(format!("`{}` 执行超时", shown(argv))),
             Outcome::Failed => {
                 return Err(format!(
-                    "couldn't run `{}`; is Claude Code's `claude` on the PATH?",
+                    "无法运行 `{}`；Claude Code 的 `claude` 是否在 PATH 中？",
                     argv[0]
                 ));
             }
@@ -286,7 +286,7 @@ pub fn install() -> Result<(), String> {
     // Planned before writing: the files decide nothing, the records do.
     let steps = install_plan();
     let root = dir();
-    write_files(&root).map_err(|e| format!("couldn't write {}: {e}", root.display()))?;
+    write_files(&root).map_err(|e| format!("无法写入 {}：{e}", root.display()))?;
     run(&steps)
 }
 

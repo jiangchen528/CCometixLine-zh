@@ -47,8 +47,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "context.breakdown",
                     Category::Context,
-                    "Context by kind",
-                    "What fills the context window, largest first, as /context counts it",
+                    "上下文构成",
+                    "上下文窗口的内容构成，按 /context 的口径从大到小排列",
                     IconKey::Context,
                     ["{top}", "{top2}", "{first}"],
                     &[
@@ -62,8 +62,8 @@ pub(super) fn metrics() -> Vec<Metric> {
             meta: meta(
                 "activity.tools",
                 Category::Activity,
-                "Running tools",
-                "The tool calls running now, the longest first",
+                "运行中的工具",
+                "当前正在执行的工具调用，按耗时从长到短",
                 IconKey::Tools,
                 ["{tools}[ · {elapsed}]", "{tools}", "{count}"],
                 &["tools", "count", "elapsed"],
@@ -74,10 +74,10 @@ pub(super) fn metrics() -> Vec<Metric> {
             meta: meta(
                 "activity.agents",
                 Category::Activity,
-                "Running agents",
-                "Subagents and teammates working now, and their types",
+                "运行中的代理",
+                "正在工作的子代理与队友及其类型",
                 IconKey::Agent,
-                ["{count} running[ · {types}]", "{count} running", "{count}"],
+                ["{count} 个运行中[ · {types}]", "{count} 个运行中", "{count}"],
                 &["count", "types"],
             ),
             compute: agents,
@@ -86,8 +86,8 @@ pub(super) fn metrics() -> Vec<Metric> {
             meta: meta(
                 "timing.ttft",
                 Category::Timing,
-                "Time to first token",
-                "How long the main loop's last model request took to start answering",
+                "首字延迟",
+                "主循环最近一次模型请求到开始回答的耗时",
                 IconKey::Ttft,
                 ["{ttft}", "{ttft}", "{ttft}"],
                 &["ttft"],
@@ -98,8 +98,8 @@ pub(super) fn metrics() -> Vec<Metric> {
             meta: meta(
                 "timing.tps",
                 Category::Timing,
-                "Output speed",
-                "Output tokens per second while the main loop's last answer streamed",
+                "输出速度",
+                "主循环最近一次回答流式输出时的每秒 token 数",
                 IconKey::Speed,
                 ["{tps} tok/s", "{tps}/s", "{tps}"],
                 &["tps"],
@@ -116,14 +116,14 @@ fn bridge<'a>(ctx: &'a Ctx) -> Option<&'a Bridge> {
 /// `/context`'s row labels, shortened.
 fn short(name: &str) -> String {
     match name {
-        "System prompt" => "sys".into(),
-        "System tools" => "tools".into(),
-        "MCP tools" => "mcp".into(),
-        "Custom agents" => "agents".into(),
-        "Memory files" => "memory".into(),
-        "Skills" => "skills".into(),
-        "Slash commands" => "commands".into(),
-        "Messages" => "msgs".into(),
+        "System prompt" => "系统提示".into(),
+        "System tools" => "系统工具".into(),
+        "MCP tools" => "MCP".into(),
+        "Custom agents" => "代理".into(),
+        "Memory files" => "记忆".into(),
+        "Skills" => "技能".into(),
+        "Slash commands" => "命令".into(),
+        "Messages" => "消息".into(),
         other => other
             .split_whitespace()
             .next()
@@ -286,7 +286,7 @@ mod tests {
         let b = Some(BRIDGE);
         assert_eq!(
             text("context.breakdown", "2.1.300", b).as_deref(),
-            Some("msgs 97k · tools 17.9k · sys 3.1k")
+            Some("消息 97k · 系统工具 17.9k · 系统提示 3.1k")
         );
         assert_eq!(
             text("activity.tools", "2.1.300", b).as_deref(),
@@ -294,7 +294,7 @@ mod tests {
         );
         assert_eq!(
             text("activity.agents", "2.1.300", b).as_deref(),
-            Some("2 running · Explore")
+            Some("2 个运行中 · Explore")
         );
         assert_eq!(text("timing.ttft", "2.1.300", b).as_deref(), Some("0.8s"));
         assert_eq!(

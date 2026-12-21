@@ -50,8 +50,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "context",
                     Category::Context,
-                    "Context",
-                    "Context window use, corrected for models Claude Code can't size",
+                    "上下文",
+                    "上下文窗口占用，针对 Claude Code 无法度量的模型已修正",
                     IconKey::Context,
                 )
             },
@@ -67,8 +67,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "quota.5h",
                     Category::Quota,
-                    "5-hour limit",
-                    "Subscription 5-hour window",
+                    "5 小时限额",
+                    "订阅的 5 小时窗口",
                     IconKey::Quota,
                 )
             },
@@ -84,8 +84,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "quota.7d",
                     Category::Quota,
-                    "7-day limit",
-                    "Subscription weekly window",
+                    "7 天限额",
+                    "订阅的每周窗口",
                     IconKey::Quota,
                 )
             },
@@ -103,8 +103,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "quota.spend",
                     Category::Quota,
-                    "Spend limit",
-                    "Claude apps gateway spend limit",
+                    "消费限额",
+                    "Claude apps 网关的消费限额",
                     IconKey::Spend,
                 )
             },
@@ -117,8 +117,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "quota.eta",
                     Category::Quota,
-                    "Limit run-out",
-                    "When the first rate or spend limit runs out at the current pace",
+                    "限额耗尽",
+                    "按当前进度推算第一个速率或消费限额何时耗尽",
                     IconKey::Eta,
                 )
             },
@@ -132,8 +132,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "cost",
                     Category::Cost,
-                    "Cost",
-                    "Session cost so far",
+                    "费用",
+                    "本会话至今的费用",
                     IconKey::Cost,
                 )
             },
@@ -142,7 +142,7 @@ pub(super) fn metrics() -> Vec<Metric> {
         Metric {
             meta: MetricMeta {
                 templates: [
-                    "[{left}][{cold}][ · {hit}% hit]",
+                    "[{left}][{cold}][ · 命中 {hit}%]",
                     "[{left}][{cold}][ · {hit}%]",
                     "[{left}][{cold}]",
                 ],
@@ -154,8 +154,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "cache",
                     Category::Cache,
-                    "Prompt cache",
-                    "Time until the prompt cache goes cold, and the share of input read from it",
+                    "提示缓存",
+                    "提示缓存距变冷的时间，以及从缓存读取的输入占比",
                     IconKey::Cache,
                 )
             },
@@ -169,8 +169,8 @@ pub(super) fn metrics() -> Vec<Metric> {
                 ..meta(
                     "duration",
                     Category::Session,
-                    "Duration",
-                    "Session wall-clock time",
+                    "会话时长",
+                    "会话的墙上时钟时间",
                     IconKey::Duration,
                 )
             },
@@ -382,7 +382,7 @@ fn cache(ctx: &Ctx, _: &Options) -> Option<Reading> {
                 Severity::Normal
             }),
         None => Reading::default()
-            .set("cold", "cold")
+            .set("cold", "已冷却")
             .set("state", "cold")
             .ratio(0.0)
             .severity(Severity::Warn),

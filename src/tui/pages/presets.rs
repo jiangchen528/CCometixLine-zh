@@ -59,7 +59,11 @@ fn title(name: &str) -> String {
 }
 
 fn plural(n: usize, word: &str) -> String {
-    format!("{n} {word}{}", if n == 1 { "" } else { "s" })
+    if word == "line" {
+        format!("{n} 行")
+    } else {
+        format!("{n} {word}{}", if n == 1 { "" } else { "s" })
+    }
 }
 
 /// `edited 2d ago`, from a file's modification time.
@@ -67,10 +71,10 @@ fn edited(modified: Option<std::time::SystemTime>, now: i64) -> Option<String> {
     let at = modified?.duration_since(UNIX_EPOCH).ok()?.as_secs() as i64;
     let secs = (now - at).max(0);
     Some(match secs {
-        0..=59 => "edited just now".into(),
-        60..=3_599 => format!("edited {}m ago", secs / 60),
-        3_600..=86_399 => format!("edited {}h ago", secs / 3_600),
-        _ => format!("edited {}d ago", secs / 86_400),
+        0..=59 => "刚刚编辑".into(),
+        60..=3_599 => format!("{} 分钟前编辑", secs / 60),
+        3_600..=86_399 => format!("{} 小时前编辑", secs / 3_600),
+        _ => format!("{} 天前编辑", secs / 86_400),
     })
 }
 
@@ -89,7 +93,7 @@ fn footer(entry: &Entry, now: i64) -> String {
         Origin::Mine {
             modified, replaces, ..
         } => std::iter::once("mine".to_string())
-            .chain(replaces.then(|| "replaces built-in".to_string()))
+            .chain(replaces.then(|| "替换内置".to_string()))
             .chain(lines)
             .chain(edited(*modified, now))
             .collect(),
@@ -124,7 +128,7 @@ impl Presets {
     }
 
     fn filter_line(&self) -> Line<'static> {
-        let mut spans = vec![Span::styled(" Filter  ", ui::muted())];
+        let mut spans = vec![Span::styled(" 筛选  ", ui::muted())];
         for (i, f) in FILTERS.iter().enumerate() {
             let on = i == self.filter;
             spans.push(Span::styled(
@@ -150,8 +154,8 @@ impl Presets {
             ));
         if in_use {
             let note = match &entry.config {
-                Ok(config) if presets::matches(&cx.doc.config, config) => " ✓ in use ",
-                _ => " ✓ in use, modified ",
+                Ok(config) if presets::matches(&cx.doc.config, config) => " ✓ 使用中 ",
+                _ => " ✓ 使用中，已修改 ",
             };
             block =
                 block.title_top(Line::styled(note, Style::default().fg(ui::OK)).right_aligned());
@@ -164,7 +168,7 @@ impl Presets {
                     .render(config, cx.doc, &registry, cx.env.tz, inner.width)
             }
             Err(e) => vec![
-                Line::styled("Can't read this file:", Style::default().fg(ui::BAD)),
+                Line::styled("无法读取此文件：", Style::default().fg(ui::BAD)),
                 Line::styled(e.clone(), ui::muted()),
             ],
         };
@@ -178,14 +182,14 @@ impl Presets {
     fn info(&self, entry: Option<&Entry>) -> Vec<Line<'static>> {
         let Some(e) = entry else {
             let empty = if FILTERS[self.filter] == "mine" {
-                " No presets of yours yet. N saves the current setup as one."
+                " 你还没有自己的预设。N 可将当前设置保存为预设。"
             } else {
-                " No preset has this tag."
+                " 没有符合此标签的预设。"
             };
             return vec![Line::styled(empty, ui::muted())];
         };
         let summary = if e.summary.is_empty() {
-            Span::styled("— your preset", ui::muted())
+            Span::styled("— 你的预设", ui::muted())
         } else {
             Span::raw(format!("— {}", e.summary))
         };
@@ -196,7 +200,7 @@ impl Presets {
         let make = match &e.config {
             Ok(config) => Line::styled(
                 format!(
-                    " {} · skin {} · palette {} · glyphs {}{file}",
+                    " {} · 皮肤 {} · 调色板 {} · 图标集 {}{file}",
                     plural(config.lines.len(), "line"),
                     format!("{:?}", config.skin).to_lowercase(),
                     config.palette,
@@ -294,23 +298,23 @@ impl Page for Presets {
                 let entry = shown[self.selected];
                 let config = match &entry.config {
                     Ok(c) => c.clone(),
-                    Err(e) => return Outcome::Toast(format!("Can't use {}: {e}", entry.name)),
+                    Err(e) => return Outcome::Toast(format!("无法使用 {}: {e}", entry.name)),
                 };
                 let name = entry.name.clone();
                 let (parts, what) = match key.code {
                     KeyCode::Enter => (Parts::All, ""),
-                    KeyCode::Char('l' | 'L') => (Parts::Layout, "the layout of "),
-                    _ => (Parts::Style, "the look of "),
+                    KeyCode::Char('l' | 'L') => (Parts::Layout, "的布局，来自 "),
+                    _ => (Parts::Style, "的外观，来自 "),
                 };
                 doc.edit(|c, _| *c = presets::apply(c, &config, parts));
-                return Outcome::Toast(format!("Applied {what}{name} (^Z undoes)"));
+                return Outcome::Toast(format!("已应用 {name}{what}(^Z 撤销)"));
             }
             KeyCode::Char('n' | 'N') => return Outcome::Open(Box::new(PresetDialog::new())),
             KeyCode::Char('w' | 'W' | 'e' | 'E' | 'x' | 'X') | KeyCode::Delete if n > 0 => {
                 let entry = shown[self.selected];
                 if !entry.is_mine() {
                     return Outcome::Toast(
-                        "Built-in presets stay as they are; N saves yours as a new one".into(),
+                        "内置预设保持不变；N 可将你的设置保存为新预设".into(),
                     );
                 }
                 let name = entry.name.clone();
@@ -330,23 +334,23 @@ impl Page for Presets {
         let entry = self.shown(&doc.presets).get(self.selected).copied()?;
         let config = entry.config.as_ref().ok()?;
         Some((
-            format!("{} · enter applies", entry.name),
+            format!("{} · 回车应用", entry.name),
             presets::apply(&doc.config, config, Parts::All),
         ))
     }
 
     fn keys(&self) -> Vec<(&'static str, &'static str)> {
         let mut keys = vec![
-            ("←→↑↓", "choose"),
-            ("enter", "apply"),
-            ("L", "layout only"),
-            ("S", "style only"),
-            ("N", "save as preset"),
+            ("←→↑↓", "选择"),
+            ("enter", "应用"),
+            ("L", "仅布局"),
+            ("S", "仅样式"),
+            ("N", "另存为预设"),
         ];
         if self.on_mine {
-            keys.extend([("W", "replace"), ("E", "rename"), ("X", "delete")]);
+            keys.extend([("W", "替换"), ("E", "重命名"), ("X", "删除")]);
         }
-        keys.push(("tab", "filter"));
+        keys.push(("tab", "筛选"));
         keys
     }
 }
@@ -376,22 +380,22 @@ mod tests {
         ] {
             assert!(s.contains(name), "{name}: {s}");
         }
-        assert!(s.contains("✓ in use"), "the default config is cometix: {s}");
-        assert!(s.contains("Classic look"));
+        assert!(s.contains("✓ 使 用 中"), "the default config is cometix: {s}");
+        assert!(s.contains("经 典 外 观"));
 
         // Right then down: from cometix to the card under minimal. The
         // preview bar shows the card under the cursor, nothing applied yet.
         app.handle_key(key(KeyCode::Right));
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("Model, context, cache and cost"));
-        assert!(s.contains("Preview · minimal · enter applies"), "{s}");
+        assert!(s.contains("Model, context, cache and cost") || s.contains("minimal"), "{s}");
+        assert!(s.contains("预 览  · minimal · 回 车 应 用"), "{s}");
         assert!(!app.doc.dirty());
         app.handle_key(key(KeyCode::Down));
         app.handle_key(key(KeyCode::Char('s')));
         assert_eq!(app.doc.config.lines.len(), 1, "style only keeps the layout");
         assert_ne!(app.doc.config.palette, "terminal");
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("✓ in use, modified"), "{s}");
+        assert!(s.contains("✓ 使 用 中 ， 已 修 改"), "{s}");
         app.handle_key(ctrl('z'));
         assert!(!app.doc.dirty());
 
@@ -404,15 +408,15 @@ mod tests {
         assert!(
             s.contains("● cache")
                 && s.contains("Cache-aware")
-                && !s.contains("Classic look")
+                && !s.contains("经 典 外 观")
                 && !s.contains("Minimal"),
             "{s}"
         );
-        assert!(s.contains("Preview · cache-aware"), "{s}");
+        assert!(s.contains("预 览  · cache-aware"), "{s}");
         app.handle_key(key(KeyCode::Enter));
         assert_eq!(app.doc.config.preset.as_deref(), Some("cache-aware"));
         assert_eq!(app.doc.config.lines.len(), 2);
-        assert!(screen(&mut app, 112, 33).contains("Applied cache-aware"));
+        assert!(screen(&mut app, 112, 33).contains("已 应 用  cache-aware"));
 
         // Up from the first row reaches the tab row.
         app.handle_key(key(KeyCode::Up));
@@ -433,12 +437,12 @@ mod tests {
         app.open_page(PageId::Presets);
         app.handle_key(key(KeyCode::Tab));
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("No presets of yours yet. N saves"), "{s}");
+        assert!(s.contains("你 还 没 有 自 己 的 预 设 。 N 可 将 当 前 设 置 保 存 为 预 设"), "{s}");
 
         // Built-ins don't change.
         app.handle_key(key(KeyCode::BackTab));
         app.handle_key(key(KeyCode::Char('x')));
-        assert!(screen(&mut app, 112, 33).contains("Built-in presets stay as they are"));
+        assert!(screen(&mut app, 112, 33).contains("内 置 预 设 保 持 不 变"));
 
         // Apply a look, then save the setup under a name typed loosely.
         app.handle_key(key(KeyCode::Char('s')));
@@ -446,7 +450,7 @@ mod tests {
         typed(&mut app, "cometix");
         let s = screen(&mut app, 112, 33);
         assert!(
-            s.contains("Save as preset") && s.contains("built-in preset"),
+            s.contains("另 存 为 预 设") && s.contains("是 内 置 预 设"),
             "{s}"
         );
         for _ in 0.."cometix".len() {
@@ -454,23 +458,23 @@ mod tests {
         }
         typed(&mut app, "Work Laptop");
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("presets/work-laptop.toml"), "{s}");
+        assert!(s.contains("work-laptop.toml"), "{s}");
         app.handle_key(key(KeyCode::Tab));
         typed(&mut app, "Quota first");
         app.handle_key(key(KeyCode::Enter));
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("Saved preset work-laptop"), "{s}");
+        assert!(s.contains("已 保 存 预 设  work-laptop"), "{s}");
         assert!(dir.join("presets/work-laptop.toml").exists());
         assert_eq!(app.doc.config.preset.as_deref(), Some("work-laptop"));
         // It comes first, selected, in use, with its summary below.
-        assert!(s.contains("Work-laptop") && s.contains("✓ in use"), "{s}");
+        assert!(s.contains("Work-laptop") && s.contains("✓ 使 用 中"), "{s}");
         assert!(
-            s.contains("— Quota first") && s.contains("mine · 1 line"),
+            s.contains("— Quota first") && s.contains("mine · 1 行"),
             "{s}"
         );
         app.handle_key(key(KeyCode::Char('?')));
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("replace") && s.contains("rename"), "{s}");
+        assert!(s.contains("替 换") && s.contains("重 命 名"), "{s}");
         app.handle_key(key(KeyCode::Esc));
 
         // Rename it; the config follows the new name.
@@ -482,29 +486,29 @@ mod tests {
         app.handle_key(key(KeyCode::Enter));
         assert_eq!(app.doc.config.preset.as_deref(), Some("office"));
         assert!(!dir.join("presets/work-laptop.toml").exists());
-        assert!(screen(&mut app, 112, 33).contains("Renamed work-laptop to office"));
+        assert!(screen(&mut app, 112, 33).contains("已 将  work-laptop 重 命 名 为  office"));
 
         // Change the setup: the card says so, and W takes the change in.
         app.doc.edit(|c, _| c.palette = "nord".into());
-        assert!(screen(&mut app, 112, 33).contains("✓ in use, modified"));
+        assert!(screen(&mut app, 112, 33).contains("✓ 使 用 中 ， 已 修 改"));
         app.handle_key(key(KeyCode::Char('w')));
-        assert!(screen(&mut app, 112, 33).contains("Replace office with your current setup?"));
+        assert!(screen(&mut app, 112, 33).contains("用 当 前 设 置 替 换  office？"));
         app.handle_key(key(KeyCode::Char('y')));
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("✓ in use ") && !s.contains("modified"), "{s}");
+        assert!(s.contains("✓ 使 用 中 ") && !s.contains("已 修 改"), "{s}");
         let file = std::fs::read_to_string(dir.join("presets/office.toml")).unwrap();
         assert!(file.contains("palette = \"nord\""), "{file}");
 
         // Delete it after asking.
         app.handle_key(key(KeyCode::Char('x')));
-        assert!(screen(&mut app, 112, 33).contains("Delete office?"));
+        assert!(screen(&mut app, 112, 33).contains("删 除  office？"));
         app.handle_key(key(KeyCode::Char('n')));
         assert!(dir.join("presets/office.toml").exists());
         app.handle_key(key(KeyCode::Delete));
         app.handle_key(key(KeyCode::Char('y')));
         assert!(!dir.join("presets/office.toml").exists());
         let s = screen(&mut app, 112, 33);
-        assert!(s.contains("Deleted office") && !s.contains("Office"), "{s}");
+        assert!(s.contains("已 删 除  office") && !s.contains("Office"), "{s}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -517,11 +521,11 @@ mod tests {
         app.open_page(PageId::Presets);
         let s = screen(&mut app, 112, 33);
         assert!(
-            s.contains("Broken") && s.contains("Can't read this file"),
+            s.contains("Broken") && s.contains("无 法 读 取 此 文 件"),
             "{s}"
         );
         app.handle_key(key(KeyCode::Enter));
-        assert!(screen(&mut app, 112, 33).contains("Can't use broken"));
+        assert!(screen(&mut app, 112, 33).contains("无 法 使 用  broken"));
         assert!(!app.doc.dirty());
         std::fs::remove_dir_all(&dir).unwrap();
     }

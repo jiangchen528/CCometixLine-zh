@@ -2,14 +2,13 @@ use clap::{Args, Parser, Subcommand};
 
 #[derive(Parser, Debug)]
 #[command(name = "ccline")]
-#[command(version, about = "High-performance Claude Code StatusLine")]
+#[command(version, about = "高性能 Claude Code 状态栏")]
 pub struct Cli {
-    /// Enter TUI configuration mode
+    /// 进入 TUI 配置模式
     #[arg(short = 'c', long = "config")]
     pub config: bool,
 
-    /// Render task lines for `subagentStatusLine` (also detected from the
-    /// input)
+    /// 为 `subagentStatusLine` 渲染任务行（也会从输入中自动检测）
     #[arg(long)]
     pub subagent: bool,
 
@@ -19,26 +18,22 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
-    /// Render built-in sample sessions (or a captured JSON file) with your config
+    /// 用当前配置渲染内置示例会话（或捕获的 JSON 文件）
     Preview(PreviewArgs),
-    /// Check for a newer ccline now and show how to upgrade
+    /// 立即检查 ccline 是否有新版本并显示升级方法
     Update,
-    /// The companion mod for Claude Code 2.1.287+: install, update, remove
-    /// or show it
+    /// Claude Code 2.1.287+ 的配套 mod：安装、更新、移除或查看状态
     Mod {
         #[command(subcommand)]
         action: Option<ModAction>,
     },
-    /// Refresh the cached git status of a directory (started in the
-    /// background by renders)
+    /// 刷新某个目录的 git 状态缓存（由渲染过程在后台启动）
     #[command(hide = true)]
     RefreshGit { dir: std::path::PathBuf },
-    /// Check for a newer ccline and record the answer (started in the
-    /// background by renders)
+    /// 检查 ccline 是否有新版本并记录结果（由渲染过程在后台启动）
     #[command(hide = true)]
     UpdateCheck,
-    /// Run a `cmd` item's command and cache its output (started in the
-    /// background by renders)
+    /// 运行 `cmd` 条目的命令并缓存其输出（由渲染过程在后台启动）
     #[command(hide = true)]
     RefreshCmd {
         #[arg(long)]
@@ -54,37 +49,37 @@ pub enum Command {
 
 #[derive(Subcommand, Debug, Clone, Copy)]
 pub enum ModAction {
-    /// Show whether it is installed and current
+    /// 查看是否已安装以及是否为最新
     Status,
-    /// Install it, or bring it up to date
+    /// 安装，或更新到最新
     Install,
-    /// Remove it
+    /// 移除
     Uninstall,
 }
 
 #[derive(Args, Debug)]
 pub struct PreviewArgs {
-    /// Scenario name, or a path to a status line JSON file
+    /// 场景名称，或状态栏 JSON 文件的路径
     #[arg(short, long, default_value = "normal")]
     pub scenario: String,
 
-    /// Render every built-in scenario
+    /// 渲染所有内置场景
     #[arg(long)]
     pub all: bool,
 
-    /// List the built-in scenarios
+    /// 列出内置场景
     #[arg(long)]
     pub list: bool,
 
-    /// Render the sample background tasks with your subagent line
+    /// 用子代理行渲染示例后台任务
     #[arg(long)]
     pub subagent: bool,
 
-    /// Columns available (default: $COLUMNS, else 100)
+    /// 可用列数（默认：$COLUMNS，否则 100）
     #[arg(short, long)]
     pub width: Option<usize>,
 
-    /// Color depth: auto, truecolor, 256, 16 or none
+    /// 色深：auto、truecolor、256、16 或 none
     #[arg(long, default_value = "auto")]
     pub color: String,
 }

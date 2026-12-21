@@ -37,7 +37,7 @@ const NORMAL_BRIDGE: &str = r#"{"v": 1, "updated_at": 0,
                    {"name": "Autocompact buffer", "kind": "buffer", "tokens": 33000}]},
   "turn": {"model": "claude-opus-4-8", "ttft_ms": 820, "tps": 74.2, "duration_ms": 41000, "output_tokens": 1400},
   "tools": [{"name": "Bash", "since": -14000}],
-  "agents": [{"id": "a1", "type": "Explore", "status": "running", "description": "Explore test fixtures"}]}"#;
+  "agents": [{"id": "a1", "type": "Explore", "status": "running", "description": "探索测试夹具"}]}"#;
 
 const NEAR_FULL_BRIDGE: &str = r#"{"v": 1, "updated_at": 0,
   "context": {"threshold": 167000, "auto": true, "window": 200000, "used": 182000,
@@ -169,7 +169,7 @@ impl GitSpec {
 pub const SCENARIOS: &[Scenario] = &[
     Scenario {
         name: "normal",
-        summary: "A typical session midway through",
+        summary: "典型会话，进行到一半",
         git: Some(GitSpec {
             branch: "main",
             ahead: 2,
@@ -193,7 +193,7 @@ pub const SCENARIOS: &[Scenario] = &[
         latest: None,
         bridge: Some(NORMAL_BRIDGE),
         json: r#"{
-  "session_id": "s-normal", "prompt_id": "p-9", "session_name": "Fix the login redirect", "transcript_path": "/home/u/.claude/projects/app/s.jsonl", "cwd": "/home/u/app",
+  "session_id": "s-normal", "prompt_id": "p-9", "session_name": "修复登录重定向", "transcript_path": "/home/u/.claude/projects/app/s.jsonl", "cwd": "/home/u/app",
   "model": {"id": "claude-opus-4-8", "display_name": "Opus 4.8"},
   "workspace": {"current_dir": "/home/u/app", "project_dir": "/home/u/app", "added_dirs": [],
     "repo": {"host": "github.com", "owner": "acme", "name": "app"}},
@@ -216,7 +216,7 @@ pub const SCENARIOS: &[Scenario] = &[
     },
     Scenario {
         name: "fresh",
-        summary: "A new session just after its first answer",
+        summary: "新会话，刚得到第一个回答",
         git: Some(GitSpec {
             branch: "main",
             ahead: 0,
@@ -249,7 +249,7 @@ pub const SCENARIOS: &[Scenario] = &[
     },
     Scenario {
         name: "near-full",
-        summary: "Context and the 5-hour limit nearly used up, cache cold",
+        summary: "上下文与 5 小时限额即将用尽，缓存已冷却",
         git: Some(GitSpec {
             branch: "feature/auth",
             ahead: 0,
@@ -292,7 +292,7 @@ pub const SCENARIOS: &[Scenario] = &[
     },
     Scenario {
         name: "big-context",
-        summary: "A 1M-context model with fast mode on",
+        summary: "1M 上下文模型，快速模式开启",
         git: Some(GitSpec {
             branch: "main",
             ahead: 0,
@@ -331,7 +331,7 @@ pub const SCENARIOS: &[Scenario] = &[
     },
     Scenario {
         name: "third-party",
-        summary: "A model Claude Code can't size; the registry corrects it",
+        summary: "Claude Code 无法度量大小的模型，由注册表修正",
         git: Some(GitSpec {
             branch: "main",
             ahead: 0,
@@ -365,7 +365,7 @@ pub const SCENARIOS: &[Scenario] = &[
     },
     Scenario {
         name: "worktree",
-        summary: "A --worktree session with a name and an agent",
+        summary: "带名称与代理的 --worktree 会话",
         git: Some(GitSpec {
             branch: "worktree-feature-x",
             ahead: 1,
@@ -382,7 +382,7 @@ pub const SCENARIOS: &[Scenario] = &[
         latest: None,
         bridge: Some(WORKTREE_BRIDGE),
         json: r#"{
-  "session_id": "s-wt", "prompt_id": "w-3", "session_name": "Refactor the auth middleware", "cwd": "/home/u/app/.claude/worktrees/feature-x",
+  "session_id": "s-wt", "prompt_id": "w-3", "session_name": "重构认证中间件", "cwd": "/home/u/app/.claude/worktrees/feature-x",
   "model": {"id": "claude-sonnet-5", "display_name": "Sonnet 5"},
   "workspace": {"current_dir": "/home/u/app/.claude/worktrees/feature-x", "project_dir": "/home/u/app", "added_dirs": [],
     "git_worktree": "feature-x", "repo": {"host": "gitlab.com", "owner": "group/team", "name": "app"}},
@@ -406,7 +406,7 @@ pub const SCENARIOS: &[Scenario] = &[
     },
     Scenario {
         name: "non-git",
-        summary: "Outside any repository",
+        summary: "不在任何仓库内",
         git: None,
         history: &[],
         today: None,
@@ -431,7 +431,7 @@ pub const SCENARIOS: &[Scenario] = &[
     },
     Scenario {
         name: "gateway",
-        summary: "Behind a Claude apps gateway with a monthly spend limit",
+        summary: "位于有月度消费限额的 Claude apps 网关之后",
         git: Some(GitSpec {
             branch: "main",
             ahead: 0,
@@ -462,7 +462,7 @@ pub const SCENARIOS: &[Scenario] = &[
     },
     Scenario {
         name: "old-cc",
-        summary: "A Claude Code older than the minimum ccline supports",
+        summary: "Claude Code 版本低于 ccline 支持的最低版本",
         git: None,
         history: &[],
         today: None,
@@ -481,16 +481,16 @@ pub const SCENARIOS: &[Scenario] = &[
 const SUBAGENT: &str = r#"{
   "session_id": "s-normal", "cwd": "/home/u/app", "prompt_id": "p-9", "columns": 100,
   "tasks": [
-    {"id": "a1", "type": "local_agent", "status": "running", "description": "Review the layout code",
-     "label": "Reading src/statusline.rs", "startTime": 1790812608000, "model": "claude-opus-5-5[1m]",
+    {"id": "a1", "type": "local_agent", "status": "running", "description": "审查布局代码",
+     "label": "正在读取 src/statusline.rs", "startTime": 1790812608000, "model": "claude-opus-5-5[1m]",
      "effort": "high", "contextWindowSize": 1000000, "tokenCount": 211265,
      "tokenSamples": [150000, 168000, 182000, 190000, 206927, 211265], "cwd": "/home/u/app"},
-    {"id": "a2", "type": "local_agent", "agentType": "Explore", "status": "running", "description": "Explore test fixtures",
-     "label": "Searching for *.snap files under tests/ and fixtures/", "startTime": 1790812755000,
+    {"id": "a2", "type": "local_agent", "agentType": "Explore", "status": "running", "description": "探索测试夹具",
+     "label": "正在搜索 tests/ 与 fixtures/ 下的 *.snap 文件", "startTime": 1790812755000,
      "model": "claude-sonnet-5", "contextWindowSize": 200000, "tokenCount": 48000,
      "tokenSamples": [12000, 30000, 48000], "cwd": "/home/u/app"},
-    {"id": "a3", "type": "local_agent", "status": "completed", "description": "Find callers of budget()",
-     "label": "Find callers of budget()", "startTime": 1790812200000, "model": "claude-haiku-4-5",
+    {"id": "a3", "type": "local_agent", "status": "completed", "description": "查找 budget() 的调用方",
+     "label": "查找 budget() 的调用方", "startTime": 1790812200000, "model": "claude-haiku-4-5",
      "contextWindowSize": 200000, "tokenCount": 31000, "tokenSamples": [31000], "cwd": "/home/u/app"},
     {"id": "b1", "type": "local_bash", "status": "running", "description": "cargo test",
      "label": "cargo test", "startTime": 1790812780000, "tokenCount": 0, "tokenSamples": [],

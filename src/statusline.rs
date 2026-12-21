@@ -74,7 +74,7 @@ pub fn lines(input: &Input, config: &Config, registry: &Registry, frame: Frame) 
         && v < version::MIN_SUPPORTED
     {
         let text = format!(
-            "ccline needs Claude Code {} or newer (running {v})",
+            "ccline 需要 Claude Code {} 或更新版本（当前为 {v}）",
             version::MIN_SUPPORTED
         );
         return vec![vec![Span::styled(
@@ -354,7 +354,7 @@ mod tests {
         assert_eq!(
             out,
             vec![
-                "\u{ef23} Opus 4.8 · High | \u{f024b} app | \u{f02a2} main ● ↑2 | \u{f49b} 62% · 124k tokens | \u{f1c0} 3:42 · 94% hit"
+                "\u{ef23} Opus 4.8 · High | \u{f024b} app | \u{f02a2} main ● ↑2 | \u{f49b} 62% · 124k tokens | \u{f1c0} 3:42 · 命中 94%"
             ]
         );
     }
@@ -362,7 +362,7 @@ mod tests {
     #[test]
     fn corrects_third_party_context() {
         let out = render("minimal", "third-party", None);
-        assert_eq!(out, vec!["Kimi K2 Turbo · 81% · cache 3:00 · $0.84"]);
+        assert_eq!(out, vec!["Kimi K2 Turbo · 81% · 缓存 3:00 · $0.84"]);
     }
 
     #[test]
@@ -370,7 +370,7 @@ mod tests {
         let out = render("cometix", "old-cc", None);
         assert_eq!(
             out,
-            vec!["ccline needs Claude Code 2.1.153 or newer (running 2.1.140)"]
+            vec!["ccline 需要 Claude Code 2.1.153 或更新版本（当前为 2.1.140）"]
         );
     }
 

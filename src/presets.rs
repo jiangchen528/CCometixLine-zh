@@ -23,7 +23,7 @@ pub const DEFAULT: &str = "cometix";
 pub const PRESETS: &[Preset] = &[
     Preset {
         name: "cometix",
-        summary: "Classic look: model, directory, git, context and cache on one line",
+        summary: "经典外观：单行显示模型、目录、git、上下文与缓存",
         tags: &[],
         toml: r#"
 palette = "terminal"
@@ -44,7 +44,7 @@ right = ["update"]
     },
     Preset {
         name: "minimal",
-        summary: "Model, context, cache and cost, no icons",
+        summary: "模型、上下文、缓存与费用，无图标",
         tags: &["minimal"],
         toml: r#"
 palette = "terminal"
@@ -56,14 +56,14 @@ separator = " · "
 left = [
   { metric = "model", icon = "" },
   { metric = "context", widget = "text", icon = "", format = "{pct}%" },
-  { metric = "cache", icon = "", format = "[cache {left}][cache {cold}]" },
+  { metric = "cache", icon = "", format = "[缓存 {left}][缓存 {cold}]" },
   { metric = "cost", icon = "" },
 ]
 "#,
     },
     Preset {
         name: "dashboard",
-        summary: "Three lines: identity, meters, code activity",
+        summary: "三行布局：身份信息、仪表、代码活动",
         tags: &["multi-line", "quota", "context"],
         toml: r#"
 palette = "catppuccin-mocha"
@@ -85,7 +85,7 @@ right = ["duration"]
     },
     Preset {
         name: "budget",
-        summary: "Rate limits with pace and run-out, spend rates, compaction and cache",
+        summary: "速率限制（含进度与耗尽预估）、费用速率、压缩与缓存",
         tags: &["multi-line", "quota"],
         toml: r#"
 palette = "tokyo-night"
@@ -102,7 +102,7 @@ left = [{ metric = "context", bar = "blocks" }, "context.to_compact", "cache"]
     },
     Preset {
         name: "cache-aware",
-        summary: "Prompt cache countdown, hit ratio and misses under the usual line",
+        summary: "在常规行下方显示缓存倒计时、命中率与未命中次数",
         tags: &["multi-line", "cache"],
         toml: r#"
 palette = "rose-pine"
@@ -116,15 +116,15 @@ right = ["update", "cost"]
 
 [[line]]
 left = [
-  { metric = "cache", widget = "bar", bar = "dots", cells = 8, format = "[warm {left}][{cold}]", priority = 4 },
-  { metric = "cache", icon = "", format = "[{hit}% hit][ · {misses}× miss][ · last: {cause}]", compact = "[{hit}% hit][ · {misses}× miss]", minimal = "[{hit}%]" },
+  { metric = "cache", widget = "bar", bar = "dots", cells = 8, format = "[剩余 {left}][已冷却]", priority = 4 },
+  { metric = "cache", icon = "", format = "[命中 {hit}%][ · 未命中 {misses} 次][ · 最近：{cause}]", compact = "[命中 {hit}%][ · 未命中 {misses} 次]", minimal = "[{hit}%]" },
 ]
 right = ["cost.rate"]
 "#,
     },
     Preset {
         name: "focus",
-        summary: "A wide context gauge, its growth per turn and the room left before compaction",
+        summary: "宽幅上下文仪表、每回合增量与压缩前剩余空间",
         tags: &["multi-line", "context"],
         toml: r#"
 palette = "terminal"
@@ -142,7 +142,7 @@ right = ["cache"]
     },
     Preset {
         name: "zen",
-        summary: "Plain ASCII without color, for any terminal",
+        summary: "无着色的纯 ASCII，适用于任意终端",
         tags: &["minimal"],
         toml: r#"
 palette = "terminal"
@@ -155,14 +155,14 @@ separator = " | "
 left = [
   { metric = "model", compact = "{family}" },
   { metric = "context", widget = "text", format = "ctx {pct}%" },
-  { metric = "cache", format = "[cache {left}][cache {cold}]" },
+  { metric = "cache", format = "[缓存 {left}][缓存 {cold}]" },
   "cost",
 ]
 "#,
     },
     Preset {
         name: "powerline",
-        summary: "Powerline segments with a quota gauge, in v1's Tokyo Night colors",
+        summary: "Powerline 分段配配额仪表，沿用 v1 的 Tokyo Night 配色",
         tags: &["powerline", "quota"],
         toml: r#"
 palette = "powerline-tokyo-night"
@@ -269,13 +269,13 @@ pub fn slug(text: &str) -> String {
 /// Why `name` (a slug) can't name a new preset, if it can't.
 pub fn name_problem(name: &str) -> Option<String> {
     if name.is_empty() {
-        return Some("Give it a name.".into());
+        return Some("起个名字。".into());
     }
     if name.chars().count() > NAME_MAX {
-        return Some(format!("Keep the name to {NAME_MAX} characters."));
+        return Some(format!("名称请控制在 {NAME_MAX} 个字符以内。"));
     }
     if PRESETS.iter().any(|p| p.name == name) {
-        return Some(format!("{name} is a built-in preset; pick another name."));
+        return Some(format!("{name} 是内置预设；换一个名字。"));
     }
     None
 }
@@ -503,7 +503,7 @@ impl Library {
 
     fn taken(&self, name: &str) -> Result<(), String> {
         match self.get(name) {
-            Some(e) if e.is_mine() => Err(format!("You already have {name}; W on it replaces it.")),
+            Some(e) if e.is_mine() => Err(format!("你已经有 {name}；在其上按 W 可替换。")),
             _ => Ok(()),
         }
     }
@@ -687,7 +687,7 @@ mod tests {
         assert_eq!(slug("工作 布局"), "工作-布局");
         assert_eq!(slug("!!!"), "");
         assert!(name_problem("").is_some());
-        assert!(name_problem("cometix").unwrap().contains("built-in"));
+        assert!(name_problem("cometix").unwrap().contains("内置预设"));
         assert!(name_problem(&"x".repeat(NAME_MAX + 1)).is_some());
         assert_eq!(name_problem("work"), None);
     }
@@ -731,12 +731,12 @@ mod tests {
         assert!(
             lib.create("work", "", &mine)
                 .unwrap_err()
-                .contains("already")
+                .contains("已经有")
         );
         assert!(
             lib.create("cometix", "", &mine)
                 .unwrap_err()
-                .contains("built-in")
+                .contains("内置预设")
         );
         std::fs::remove_dir_all(&dir).unwrap();
     }
